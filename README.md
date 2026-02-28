@@ -4,7 +4,7 @@ Un bot Discord simple et efficace qui transforme automatiquement les messages vo
 
 ## Fonctionnalités
 
-*   🎙️ **Détection Vocale** : Détecte les messages vocaux natifs de Discord.
+*   🎙️ **Détection Vocale** : Détecte les messages vocaux natifs de Discord et les fichiers audio (mp3, m4a, wav, etc.).
 *   🧵 **Fils Automatiques** : Crée automatiquement un fil de discussion nommé "Discussion" sous chaque vocal.
 *   🧹 **Nettoyage** : Supprime tout message texte envoyé dans le salon principal (hors fils) pour garder le canal dédié aux vocaux.
 *   ⚙️ **Configuration Dynamique** : Gérez les salons surveillés directement depuis Discord via des commandes Slash.

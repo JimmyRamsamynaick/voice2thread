@@ -79,8 +79,22 @@ client.on(Events.MessageCreate, async message => {
     // On utilise les flags du message. IsVoiceMessage (bit 13) indique un message vocal.
     const isVoiceMessage = message.flags.has(MessageFlags.IsVoiceMessage);
 
-    if (isVoiceMessage) {
-        // C'EST UN MESSAGE VOCAL
+    // 4. Détection : Est-ce un fichier audio joint ?
+    const audioExtensions = ['mp3', 'wav', 'm4a', 'ogg', 'flac', 'aac', 'wma'];
+    const hasAudioAttachment = message.attachments.some(attachment => {
+        const fileExtension = attachment.name ? attachment.name.split('.').pop().toLowerCase() : '';
+        const isAudioExt = audioExtensions.includes(fileExtension);
+        const isAudioMime = attachment.contentType && attachment.contentType.startsWith('audio/');
+        
+        console.log(`[DEBUG] Attachment trouvé: ${attachment.name} | Ext: ${fileExtension} | MIME: ${attachment.contentType} | IsAudioExt: ${isAudioExt} | IsAudioMime: ${isAudioMime}`);
+        
+        return isAudioExt || isAudioMime;
+    });
+
+    console.log(`[DEBUG] Message de ${message.author.tag}: IsVoiceMessage=${isVoiceMessage}, HasAudioAttachment=${hasAudioAttachment}`);
+
+    if (isVoiceMessage || hasAudioAttachment) {
+        // C'EST UN MESSAGE VOCAL OU UN FICHIER AUDIO
         try {
             // Création du nom du fil
             const threadName = "Discussion";
@@ -89,15 +103,15 @@ client.on(Events.MessageCreate, async message => {
             await message.startThread({
                 name: threadName,
                 autoArchiveDuration: 60, // Archivage après 1h d'inactivité
-                reason: 'Fil de discussion pour message vocal',
+                reason: 'Fil de discussion pour message vocal ou audio',
             });
-            console.log(`Fil créé pour le message vocal de ${message.author.tag}`);
+            console.log(`Fil créé pour le message audio de ${message.author.tag}`);
             
         } catch (error) {
             console.error('Erreur lors de la création du fil :', error);
         }
     } else {
-        // CE N'EST PAS UN MESSAGE VOCAL
+        // CE N'EST PAS UN MESSAGE VOCAL NI UN FICHIER AUDIO
         // Si on est ici, c'est qu'on est dans le salon surveillé (pas dans un fil) et que ce n'est pas un vocal.
         // Action : Supprimer le message.
         try {
